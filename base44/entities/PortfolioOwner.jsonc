@@ -1,0 +1,32 @@
+{
+  "name": "PortfolioOwner",
+  "type": "object",
+  "properties": {
+    "owner_name": {
+      "type": "string",
+      "description": "Name of the portfolio owner (e.g., Self, Spouse, Child)"
+    },
+    "broker_name": {
+      "type": "string",
+      "description": "Name of the brokerage associated with this owner"
+    }
+  },
+  "required": [
+    "owner_name",
+    "broker_name"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

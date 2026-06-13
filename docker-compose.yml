@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # Persistence MongoDB Database container
+  database:
+    image: mongo:latest
+    container_name: chankyai_database
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
+  # Node Fullstack App container (APIs + static UI)
+  app:
+    image: chankyai_app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: chankyai_app
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGODB_URI=mongodb://database:27017/portfolio_intelligence
+      - PORT=5000
+      - NODE_ENV=production
+      - JWT_SECRET=super_secret_portfolio_intelligence_jwt_token_key_123!
+      - JWT_REFRESH_SECRET=super_secret_refresh_portfolio_intelligence_jwt_token_key_456!
+      - ZERODHA_MODE=mock
+      - GEMINI_API_KEY=your_gemini_api_key_here
+      - OPENAI_API_KEY=your_openai_api_key_here
+    depends_on:
+      - database
+
+volumes:
+  mongodb_data:
+    driver: local

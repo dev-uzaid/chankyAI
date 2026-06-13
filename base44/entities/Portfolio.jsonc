@@ -1,0 +1,74 @@
+{
+  "name": "Portfolio",
+  "type": "object",
+  "properties": {
+    "item_type": {
+      "type": "string",
+      "enum": [
+        "stock",
+        "mutual_fund"
+      ],
+      "description": "Type of portfolio item"
+    },
+    "reference_id": {
+      "type": "string",
+      "description": "Reference to Stock or MutualFund entity"
+    },
+    "ticker_or_code": {
+      "type": "string",
+      "description": "Ticker symbol or scheme code"
+    },
+    "name": {
+      "type": "string",
+      "description": "Company name or fund name"
+    },
+    "owner_name": {
+      "type": "string",
+      "description": "Name of the portfolio owner (e.g., Self, Spouse, Child)",
+      "default": "Self"
+    },
+    "quantity": {
+      "type": "number",
+      "description": "Number of shares or units"
+    },
+    "purchase_price": {
+      "type": "number",
+      "description": "Average purchase price"
+    },
+    "purchase_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "current_value": {
+      "type": "number",
+      "description": "Current market value"
+    },
+    "is_from_master": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether item exists in master table"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "item_type",
+    "ticker_or_code",
+    "name"
+  ],
+  "rls": {
+    "create": {
+      "created_by": "{{user.email}}"
+    },
+    "read": {
+      "created_by": "{{user.email}}"
+    },
+    "update": {
+      "created_by": "{{user.email}}"
+    },
+    "delete": {
+      "created_by": "{{user.email}}"
+    }
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "name": "TechnicalAnalysis",
+  "type": "object",
+  "properties": {
+    "stock_id": {
+      "type": "string",
+      "description": "Reference to Stock entity"
+    },
+    "ticker": {
+      "type": "string"
+    },
+    "company_name": {
+      "type": "string"
+    },
+    "analysis_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "interval": {
+      "type": "string",
+      "description": "Candle interval used for analysis"
+    },
+    "current_price": {
+      "type": "number"
+    },
+    "trend": {
+      "type": "string",
+      "enum": [
+        "Strong Uptrend",
+        "Uptrend",
+        "Sideways",
+        "Downtrend",
+        "Strong Downtrend"
+      ]
+    },
+    "support_levels": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Key support price levels"
+    },
+    "resistance_levels": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "description": "Key resistance price levels"
+    },
+    "rsi": {
+      "type": "number",
+      "description": "RSI value (14 period)"
+    },
+    "rsi_signal": {
+      "type": "string",
+      "enum": [
+        "Overbought",
+        "Neutral",
+        "Oversold"
+      ]
+    },
+    "macd_signal": {
+      "type": "string",
+      "enum": [
+        "Bullish",
+        "Bearish",
+        "Neutral"
+      ]
+    },
+    "macd_value": {
+      "type": "number"
+    },
+    "macd_signal_value": {
+      "type": "number"
+    },
+    "macd_histogram": {
+      "type": "number"
+    },
+    "sma_20": {
+      "type": "number"
+    },
+    "sma_50": {
+      "type": "number"
+    },
+    "sma_200": {
+      "type": "number"
+    },
+    "ema_20": {
+      "type": "number"
+    },
+    "price_vs_sma20": {
+      "type": "string",
+      "enum": [
+        "Above",
+        "Below"
+      ]
+    },
+    "price_vs_sma50": {
+      "type": "string",
+      "enum": [
+        "Above",
+        "Below"
+      ]
+    },
+    "price_vs_sma200": {
+      "type": "string",
+      "enum": [
+        "Above",
+        "Below"
+      ]
+    },
+    "golden_cross": {
+      "type": "boolean",
+      "description": "SMA50 crossed above SMA200 recently"
+    },
+    "death_cross": {
+      "type": "boolean",
+      "description": "SMA50 crossed below SMA200 recently"
+    },
+    "bollinger_upper": {
+      "type": "number"
+    },
+    "bollinger_lower": {
+      "type": "number"
+    },
+    "bollinger_middle": {
+      "type": "number"
+    },
+    "bollinger_signal": {
+      "type": "string",
+      "enum": [
+        "Near Upper Band",
+        "Near Middle",
+        "Near Lower Band"
+      ]
+    },
+    "volume_trend": {
+      "type": "string",
+      "enum": [
+        "Increasing",
+        "Decreasing",
+        "Neutral"
+      ]
+    },
+    "avg_volume_20d": {
+      "type": "number"
+    },
+    "candlestick_patterns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Detected candlestick patterns"
+    },
+    "chart_patterns": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Detected chart patterns like Head & Shoulders, Double Top, etc."
+    },
+    "technical_summary": {
+      "type": "string",
+      "description": "AI-generated technical analysis narrative"
+    },
+    "technical_signal": {
+      "type": "string",
+      "enum": [
+        "Strong Buy",
+        "Buy",
+        "Hold",
+        "Sell",
+        "Strong Sell"
+      ]
+    },
+    "target_price_technical": {
+      "type": "number",
+      "description": "Technical price target"
+    },
+    "stop_loss": {
+      "type": "number",
+      "description": "Suggested stop-loss level"
+    },
+    "risk_reward_ratio": {
+      "type": "number"
+    },
+    "analysis_status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "completed",
+        "failed"
+      ],
+      "default": "pending"
+    },
+    "supertrend_value": {
+      "type": "number",
+      "description": "Latest Supertrend line value (period=10, multiplier=3)"
+    },
+    "supertrend_signal": {
+      "type": "string",
+      "enum": [
+        "Uptrend",
+        "Downtrend"
+      ],
+      "description": "Current Supertrend direction"
+    },
+    "supertrend_series": {
+      "type": "array",
+      "description": "Supertrend series for chart plotting \u2014 last 120 candles",
+      "items": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string"
+          },
+          "close": {
+            "type": "number"
+          },
+          "supertrend": {
+            "type": "number"
+          },
+          "trend": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "stock_id",
+    "ticker"
+  ],
+  "rls": {
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "read": {
+      "user_condition": {}
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
