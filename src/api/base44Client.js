@@ -3,9 +3,17 @@ import axios from 'axios';
 // Local token management
 const getToken = () => localStorage.getItem('token');
 
-// Axios client configured to talk to Vite proxy /api
+// Axios client configured to talk to backend /api
+const getBaseURL = () => {
+  const base = import.meta.env.VITE_BASE44_APP_BASE_URL || '';
+  if (base.startsWith('http://') || base.startsWith('https://')) {
+    return `${base.replace(/\/$/, '')}/api`;
+  }
+  return '/api';
+};
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: getBaseURL(),
 });
 
 // Request interceptor to attach JWT headers automatically
