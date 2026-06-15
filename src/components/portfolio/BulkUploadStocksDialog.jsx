@@ -13,6 +13,27 @@ export default function BulkUploadStocksDialog({ isOpen, onOpenChange, onSuccess
     const [isUploading, setIsUploading] = useState(false);
     const [uploadResults, setUploadResults] = useState(null);
     const [ownerName, setOwnerName] = useState('');
+    const [selectedFileName, setSelectedFileName] = useState('');
+
+    const handleFileChange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            if (file.type === 'text/csv' || file.name.endsWith('.csv')) {
+                setSelectedFileName(file.name);
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    setCsvInput(event.target.result);
+                    toast.success(`Loaded CSV from ${file.name}`);
+                };
+                reader.onerror = () => {
+                    toast.error('Failed to read file');
+                };
+                reader.readAsText(file);
+            } else {
+                toast.error('Please select a valid CSV file');
+            }
+        }
+    };
 
     const parseCsv = (csvText) => {
         const lines = csvText.trim().split('\n');
@@ -69,6 +90,7 @@ export default function BulkUploadStocksDialog({ isOpen, onOpenChange, onSuccess
                 toast.success('Bulk upload completed!');
                 onSuccess();
                 setCsvInput('');
+                setSelectedFileName('');
             } else {
                 toast.error(`Upload failed: ${response.data.message || response.data.error}`);
             }
@@ -83,6 +105,7 @@ export default function BulkUploadStocksDialog({ isOpen, onOpenChange, onSuccess
         setCsvInput('');
         setUploadResults(null);
         setOwnerName('');
+        setSelectedFileName('');
         onOpenChange(false);
     };
 
@@ -146,6 +169,29 @@ INFY,Infosys Ltd,15,1450.75,2024-03-10,IT sector`;
                         ticker,name,quantity,purchase_price,purchase_date,notes<br/>
                         TCS,Tata Consultancy Services,10,3500.50,2023-01-15,Long term
                     </p>
+
+                    <div className="grid gap-2">
+                        <Label>Select CSV File</Label>
+                        <div className="border-2 border-dashed border-slate-200 rounded-lg p-5 text-center hover:border-emerald-400 hover:bg-slate-50/50 transition-colors">
+                            <input
+                                type="file"
+                                accept=".csv"
+                                onChange={handleFileChange}
+                                className="hidden"
+                                id="portfolio-csv-upload"
+                            />
+                            <label htmlFor="portfolio-csv-upload" className="cursor-pointer flex flex-col items-center gap-2">
+                                <Upload className="h-6 w-6 text-slate-400" />
+                                <p className="text-sm text-slate-600 font-medium">
+                                    {selectedFileName ? selectedFileName : 'Click to browse or drop CSV file'}
+                                </p>
+                                <p className="text-xs text-slate-400">
+                                    CSV files only
+                                </p>
+                            </label>
+                        </div>
+                    </div>
+
                     <div className="grid gap-2">
                         <Label htmlFor="csv-data">CSV Data</Label>
                         <Textarea

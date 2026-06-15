@@ -13,6 +13,7 @@ import StockPending from '../models/StockPending.js';
 import HistoricalStockData from '../models/HistoricalStockData.js';
 import HistoricalDataJob from '../models/HistoricalDataJob.js';
 import FundHouseReport from '../models/FundHouseReport.js';
+import NseDailyStockData from '../models/NseDailyStockData.js';
 
 // 1. Zerodha Auth Callback
 export const handleZerodhaAuthCallback = async (req, res, next) => {
@@ -243,39 +244,94 @@ export const handleBulkUploadPortfolioStocks = async (req, res, next) => {
   }
 };
 
-// 9. Process NSE Stock Masters Upload
+// 9. Process NSE Daily CSV Upload
 export const handleProcessNseCsv = async (req, res, next) => {
   try {
-    const { chunk } = req.body;
-    if (!Array.isArray(chunk)) {
-      return res.status(400).json({ error: 'chunk parameter must be an array' });
+    const { fileContent, date } = req.body;
+    if (!fileContent) {
+      return res.status(400).json({ error: 'fileContent parameter is required' });
+    }
+    if (!date) {
+      return res.status(400).json({ error: 'date parameter is required' });
     }
 
-    let saved = 0;
-    for (const item of chunk) {
-      if (!item.SYMBOL || !item.NAME_OF_COMPANY) continue;
-      
-      const ticker = item.SYMBOL.trim();
-      const company_name = item.NAME_OF_COMPANY.trim();
-      const sector = item.SECTOR ? item.SECTOR.trim() : '';
-      const isin = item.ISIN_NUMBER ? item.ISIN_NUMBER.trim() : '';
-
-      await Stock.findOneAndUpdate(
-        { ticker },
-        {
-          ticker,
-          company_name,
-          exchange: 'NSE',
-          sector,
-          isin,
-          is_active: true,
-        },
-        { upsert: true, new: true }
-      );
-      saved++;
+    // Decode base64 CSV content
+    const csvText = Buffer.from(fileContent, 'base64').toString('utf-8');
+    const lines = csvText.split('\n').map(line => line.trim()).filter(Boolean);
+    if (lines.length < 2) {
+      return res.status(400).json({ error: 'CSV file is empty or has no data' });
     }
 
-    res.json({ status: 'success', saved });
+    const headers = lines[0].split(',').map(h => h.trim().toUpperCase());
+    const symbolIdx = headers.indexOf('SYMBOL');
+    
+    // Find close price column index
+    let closeIdx = headers.indexOf('LTP/CLOSE');
+    if (closeIdx === -1) closeIdx = headers.indexOf('CLOSE');
+    if (closeIdx === -1) closeIdx = headers.indexOf('LTP');
+    if (closeIdx === -1) closeIdx = headers.indexOf('LTP/CLOSE_PRICE');
+    if (closeIdx === -1) closeIdx = headers.indexOf('CLOSE_PRICE');
+
+    if (symbolIdx === -1) {
+      return res.status(400).json({ error: 'CSV must contain a SYMBOL column' });
+    }
+    if (closeIdx === -1) {
+      return res.status(400).json({ error: 'CSV must contain a CLOSE, LTP, or LTP/CLOSE column' });
+    }
+
+    let success = 0;
+    let failed = 0;
+    const errors = [];
+    const parsedDate = new Date(date);
+
+    for (let i = 1; i < lines.length; i++) {
+      const line = lines[i];
+      const cols = line.split(',').map(c => c.trim().replace(/^["']|["']$/g, ''));
+      if (cols.length < Math.max(symbolIdx, closeIdx) + 1) continue;
+
+      const ticker = cols[symbolIdx].toUpperCase();
+      const closePriceStr = cols[closeIdx];
+      const closePrice = parseFloat(closePriceStr);
+
+      if (!ticker || isNaN(closePrice)) {
+        failed++;
+        errors.push(`Row ${i + 1}: Invalid ticker (${ticker}) or close price (${closePriceStr})`);
+        continue;
+      }
+
+      // Verify stock exists in master
+      const stock = await Stock.findOne({ ticker });
+      if (!stock) {
+        failed++;
+        errors.push(`Row ${i + 1}: Stock ticker '${ticker}' not found in Stock Master`);
+        continue;
+      }
+
+      try {
+        await NseDailyStockData.findOneAndUpdate(
+          { stock_id: stock._id.toString(), date: parsedDate },
+          {
+            stock_id: stock._id.toString(),
+            ticker,
+            date: parsedDate,
+            close_price: closePrice,
+          },
+          { upsert: true, new: true }
+        );
+        success++;
+      } catch (err) {
+        failed++;
+        errors.push(`Row ${i + 1}: Database error for '${ticker}': ${err.message}`);
+      }
+    }
+
+    res.json({
+      status: 'success',
+      success,
+      failed,
+      date,
+      errors: errors.slice(0, 10),
+    });
   } catch (error) {
     next(error);
   }

@@ -54,10 +54,14 @@ export default function Login() {
           <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-purple-500/5 pointer-events-none" />
           
           <CardHeader className="text-center pt-8 pb-6">
-            <div className="mx-auto w-12 h-12 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center shadow-lg mb-4">
-              <TrendingUp className="h-6 w-6 text-white" />
+            <div className="mx-auto mb-4 flex justify-center">
+              <img 
+                src="/logo.png" 
+                alt="ChanakyAI Logo" 
+                className="w-20 h-20 rounded-2xl object-cover shadow-2xl border border-slate-800"
+              />
             </div>
-            <CardTitle className="text-2xl font-bold text-white tracking-tight">ChankyAI</CardTitle>
+            <CardTitle className="text-2xl font-bold text-white tracking-tight">ChanakyAI</CardTitle>
             <CardDescription className="text-slate-400 mt-1">
               Portfolio Intelligence & Wealth Management
             </CardDescription>

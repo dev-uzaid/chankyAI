@@ -14,7 +14,7 @@ export const generatePortfolioPDF = async (userEmail, res) => {
   doc.pipe(res);
 
   // Cover Page / Header
-  doc.fontSize(22).fillColor('#1e1b4b').text('ChankyAI Portfolio Intelligence', { align: 'center' });
+  doc.fontSize(22).fillColor('#1e1b4b').text('ChanakyAI Portfolio Intelligence', { align: 'center' });
   doc.fontSize(12).fillColor('#64748b').text('Platform Report', { align: 'center' }).moveDown(1.5);
 
   doc.strokeColor('#cbd5e1').lineWidth(1).moveTo(50, doc.y).lineTo(562, doc.y).stroke().moveDown(1.5);
@@ -114,7 +114,7 @@ export const generateCapitalGainsExcel = async (userEmail, res) => {
   // Header rows
   sheet.mergeCells('A1:J1');
   const titleCell = sheet.getCell('A1');
-  titleCell.value = 'ChankyAI - Capital Gains & Tax Report';
+  titleCell.value = 'ChanakyAI - Capital Gains & Tax Report';
   titleCell.font = { name: 'Arial', size: 16, bold: true, color: { argb: 'FFFFFF' } };
   titleCell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: '1E1B4B' } };
   titleCell.alignment = { vertical: 'middle', horizontal: 'center' };

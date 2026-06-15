@@ -63,10 +63,10 @@ export default function Layout({ children, currentPageName }) {
           <div className="flex items-center gap-3">
             <img 
               src="/logo.png" 
-              alt="ChankyAI Logo" 
+              alt="ChanakyAI Logo" 
               className="w-10 h-10 rounded-xl object-cover"
             />
-            <span className="font-bold text-lg text-slate-900">ChankyAI</span>
+            <span className="font-bold text-lg text-slate-900">ChanakyAI</span>
           </div>
           <Button
             variant="ghost"
@@ -102,11 +102,11 @@ export default function Layout({ children, currentPageName }) {
           <div className="flex items-center gap-3 px-6 h-20 border-b border-slate-100">
             <img 
               src="/logo.png" 
-              alt="ChankyAI Logo" 
+              alt="ChanakyAI Logo" 
               className="w-11 h-11 rounded-xl object-cover shadow-lg"
             />
             <div>
-              <span className="font-bold text-xl text-slate-900">ChankyAI</span>
+              <span className="font-bold text-xl text-slate-900">ChanakyAI</span>
               <p className="text-xs text-slate-500">Indian Market Analysis</p>
             </div>
           </div>
